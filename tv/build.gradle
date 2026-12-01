@@ -14,53 +14,62 @@
  * You should have received a copy of the GNU General Public License
  * along with Butter. If not, see <http://www.gnu.org/licenses/>.
  */
-apply plugin: 'org.moallemi.advanced-build-version'
 apply plugin: 'com.android.application'
-apply plugin: 'hugo'
-apply plugin: 'com.github.ben-manes.versions'
 
-
-repositories {
-    maven { url 'https://maven.fabric.io/public' }
-}
-
-advancedVersioning {
-    codeOptions {
-        versionCodeType org.moallemi.gradle.internal.VersionCodeType.DATE
-    }
-    nameOptions {
-        versionMajor 0
-        versionMinor 1
-        versionPatch 4
-    }
-}
+// Replacement for the defunct org.moallemi.advanced-build-version plugin:
+// versionCode is derived from the date (yyMMddHH, like the plugin's DATE type), versionName is major.minor.patch.
+def versionMajor = 0
+def versionMinor = 1
+def versionPatch = 4
+def dateVersionCode = new Date().format('yyMMddHH').toInteger() % 10000000
 
 android {
-    compileSdkVersion rootProject.ext.compileSdk
-    buildToolsVersion rootProject.ext.buildToolsVersion
-    def buildNumber = (System.getenv("BUILD_NUMBER") == null ? advancedVersioning.versionCode : System.getenv("BUILD_NUMBER")) as int
+    namespace 'butter.droid.tv'
+    compileSdk rootProject.ext.compileSdk
+    def buildNumber = (System.getenv("BUILD_NUMBER") == null ? dateVersionCode : System.getenv("BUILD_NUMBER")) as int
 
     defaultConfig {
         applicationId "pct.droid.tv"
         minSdkVersion 21
         targetSdkVersion rootProject.ext.targetSdk
         versionCode buildNumber
-        versionName advancedVersioning.versionName
+        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
         multiDexEnabled true
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        jniLibs {
+            // The bundled prebuilt libvlc .so files predate 16 KB / page-aligned packaging;
+            // extract them at install time instead of loading them from the APK.
+            useLegacyPackaging true
+        }
     }
 
     signingConfigs {
         mainConfig {
-            keyAlias System.getenv("S_ALIAS").toString() ?: ""
-            keyPassword System.getenv("S_KEYPASS").toString() ?: ""
-            storeFile System.getenv("S_KEYSTORE").toString() ? file(System.getenv("S_KEYSTORE").toString()) : file("")
-            storePassword System.getenv("S_KEYPASS").toString() ?: ""
+            if (System.getenv("S_KEYSTORE")) {
+                keyAlias System.getenv("S_ALIAS")
+                keyPassword System.getenv("S_KEYPASS")
+                storeFile file(System.getenv("S_KEYSTORE"))
+                storePassword System.getenv("S_KEYPASS")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig signingConfigs.mainConfig
+            if (System.getenv("S_KEYSTORE")) {
+                signingConfig signingConfigs.mainConfig
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -70,7 +79,7 @@ android {
         }
     }
 
-    lintOptions {
+    lint {
         abortOnError false
     }
 
@@ -86,20 +95,19 @@ android {
     project.ext.versionCodes = ["armeabi": 1, "armeabi-v7a": 2, "arm64-v8a": 3, "x86": 4, "x86_64": 5]
 }
 
-//./gradlew dependencyUpdates -Drevision=release
 dependencies {
-    compile 'com.android.support:multidex:1.0.1'
+    implementation 'androidx.multidex:multidex:2.0.1'
 
-    compile "com.android.support:support-annotations:${rootProject.ext.appCompatVersion}"
-    compile "com.android.support:palette-v7:${rootProject.ext.appCompatVersion}"
-    compile "com.android.support:leanback-v17:${rootProject.ext.appCompatVersion}"
-    compile "com.squareup.picasso:picasso:${rootProject.ext.picassoVersion}"
-    compile "com.jakewharton:butterknife:${rootProject.ext.butterknifeVersion}"
-    compile 'de.greenrobot:eventbus:2.4.1'
+    implementation 'androidx.annotation:annotation:1.7.1'
+    implementation 'androidx.palette:palette:1.0.0'
+    implementation 'androidx.leanback:leanback:1.0.0'
+    implementation "com.squareup.picasso:picasso:${rootProject.ext.picassoVersion}"
+    implementation "com.jakewharton:butterknife:${rootProject.ext.butterknifeVersion}"
+    implementation 'de.greenrobot:eventbus:2.4.1'
 
     annotationProcessor "com.google.dagger:dagger-compiler:${rootProject.ext.daggerVersion}"
     annotationProcessor "com.jakewharton:butterknife-compiler:${rootProject.ext.butterknifeVersion}"
-    provided "javax.annotation:javax.annotation-api:${rootProject.ext.javaxAnnotationVersion}"
+    compileOnly "javax.annotation:javax.annotation-api:${rootProject.ext.javaxAnnotationVersion}"
 
-    compile project(':base')
+    implementation project(':base')
 }

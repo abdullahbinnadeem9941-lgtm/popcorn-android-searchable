@@ -27,8 +27,8 @@ import android.content.ServiceConnection;
 import android.os.Binder;
 import android.os.IBinder;
 import android.os.PowerManager;
-import android.support.annotation.NonNull;
-import android.support.v4.app.NotificationCompat;
+import androidx.annotation.NonNull;
+import androidx.core.app.NotificationCompat;
 
 import com.github.se_bastiaan.torrentstream.StreamStatus;
 import com.github.se_bastiaan.torrentstream.Torrent;
@@ -47,6 +47,7 @@ import butter.droid.base.ButterApplication;
 import butter.droid.base.R;
 import butter.droid.base.activities.TorrentActivity;
 import butter.droid.base.content.preferences.Prefs;
+import butter.droid.base.utils.NotificationChannels;
 import butter.droid.base.utils.PrefUtils;
 import timber.log.Timber;
 
@@ -143,14 +144,14 @@ public class TorrentService extends Service implements TorrentListener {
 
         Intent notificationIntent = new Intent(this, mCurrentActivityClass);
         notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, 0);
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
         Intent stopIntent = new Intent();
         stopIntent.setAction(TorrentBroadcastReceiver.STOP);
-        PendingIntent pendingStopIntent = PendingIntent.getBroadcast(this, TorrentBroadcastReceiver.REQUEST_CODE, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingStopIntent = PendingIntent.getBroadcast(this, TorrentBroadcastReceiver.REQUEST_CODE, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Action stopAction = new NotificationCompat.Action.Builder(R.drawable.abc_ic_clear_material, getString(R.string.stop), pendingStopIntent).build();
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NotificationChannels.PLAYBACK)
                 .setSmallIcon(R.drawable.ic_notif_logo)
                 .setContentTitle(getString(R.string.app_name) + " - " + getString(R.string.running))
                 .setContentText(getString(R.string.tap_to_resume))
@@ -178,12 +179,28 @@ public class TorrentService extends Service implements TorrentListener {
         NotificationManager notifManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
         notifManager.notify(NOTIFICATION_ID, notification);
-        startForeground(NOTIFICATION_ID, notification);
+        try {
+            startForeground(NOTIFICATION_ID, notification);
+        } catch (RuntimeException e) {
+            // Android 12+ refuses to promote a service to the foreground while the app is in the background
+            // (ForegroundServiceStartNotAllowedException); keep streaming as a normal service instead of crashing.
+            Timber.w(e, "Could not start TorrentService in the foreground");
+        }
 
         if(mUpdateTimer == null) {
             mUpdateTimer = new Timer();
             mUpdateTimer.scheduleAtFixedRate(new UpdateTask(), 5000, 5000);
         }
+    }
+
+    /**
+     * Android 15+ limits dataSync foreground services to 6 hours a day and kills the app if the service
+     * is still in the foreground shortly after this callback. Drop out of the foreground instead.
+     */
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        Timber.w("Foreground service time limit reached");
+        stopForeground();
     }
 
     private void stopForeground() {

@@ -20,18 +20,18 @@ package butter.droid.tv.fragments;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
-import android.support.v17.leanback.app.BrowseFragment;
-import android.support.v17.leanback.widget.ArrayObjectAdapter;
-import android.support.v17.leanback.widget.HeaderItem;
-import android.support.v17.leanback.widget.ListRow;
-import android.support.v17.leanback.widget.ListRowPresenter;
-import android.support.v17.leanback.widget.OnItemViewClickedListener;
-import android.support.v17.leanback.widget.OnItemViewSelectedListener;
-import android.support.v17.leanback.widget.Presenter;
-import android.support.v17.leanback.widget.Row;
-import android.support.v17.leanback.widget.RowPresenter;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.app.ActivityOptionsCompat;
+import androidx.leanback.app.BrowseFragment;
+import androidx.leanback.widget.ArrayObjectAdapter;
+import androidx.leanback.widget.HeaderItem;
+import androidx.leanback.widget.ListRow;
+import androidx.leanback.widget.ListRowPresenter;
+import androidx.leanback.widget.OnItemViewClickedListener;
+import androidx.leanback.widget.OnItemViewSelectedListener;
+import androidx.leanback.widget.Presenter;
+import androidx.leanback.widget.Row;
+import androidx.leanback.widget.RowPresenter;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.ActivityOptionsCompat;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -60,7 +60,6 @@ import butter.droid.tv.activities.TVVideoPlayerActivity;
 import butter.droid.tv.presenters.MediaCardPresenter;
 import butter.droid.tv.presenters.MorePresenter;
 import butter.droid.tv.utils.BackgroundUpdater;
-import hugo.weaving.DebugLog;
 import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.Response;
@@ -155,7 +154,6 @@ public class TVOverviewFragment extends BrowseFragment implements OnItemViewClic
 
         providerManager.getMediaProvider(ProviderManager.PROVIDER_TYPE_SHOW)
                 .getList(null, showsFilter, new MediaProvider.Callback() {
-            @DebugLog
             @Override
             public void onSuccess(MediaProvider.Filters filters, ArrayList<Media> items) {
                 final List<MediaCardPresenter.MediaCardItem> list = MediaCardPresenter.convertMediaToOverview(items);
@@ -171,7 +169,6 @@ public class TVOverviewFragment extends BrowseFragment implements OnItemViewClic
                     mBackgroundUpdater.updateBackgroundAsync(items.get(0).headerImage);
             }
 
-            @DebugLog
             @Override
             public void onFailure(Exception e) {
                 e.printStackTrace();
@@ -190,7 +187,6 @@ public class TVOverviewFragment extends BrowseFragment implements OnItemViewClic
 
         providerManager.getMediaProvider(ProviderManager.PROVIDER_TYPE_MOVIE)
                 .getList(null, movieFilters, new MediaProvider.Callback() {
-            @DebugLog
             @Override
             public void onSuccess(MediaProvider.Filters filters, ArrayList<Media> items) {
                 final List<MediaCardPresenter.MediaCardItem> list = MediaCardPresenter.convertMediaToOverview(items);
@@ -206,7 +202,6 @@ public class TVOverviewFragment extends BrowseFragment implements OnItemViewClic
                     mBackgroundUpdater.updateBackgroundAsync(items.get(0).headerImage);
             }
 
-            @DebugLog
             @Override
             public void onFailure(Exception e) {
                 e.printStackTrace();

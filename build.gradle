@@ -2,41 +2,32 @@
 
 buildscript {
     repositories {
-        //temporary to solve hugo error
+        google()
         mavenCentral()
-        jcenter()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:2.3.0'
-        classpath 'com.jakewharton.hugo:hugo-plugin:1.2.1'
-        classpath 'com.github.dcendents:android-maven-plugin:1.2'
-        classpath 'com.github.ben-manes:gradle-versions-plugin:0.11.3'
-        classpath 'org.moallemi.gradle.advanced-build-version:gradle-plugin:1.5.3'
+        classpath 'com.android.tools.build:gradle:8.7.3'
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
     }
 }
 
 ext {
-    appCompatVersion = "25.0.1"
-    buildToolsVersion = "25.0.1"
-    targetSdk = 25
-    compileSdk = 25
-    minSdk = 15
-    butterknifeVersion = "8.4.0"
-    okHttpVersion = "3.4.2"
+    targetSdk = 35
+    compileSdk = 35
+    minSdk = 21
+    butterknifeVersion = "10.2.3"
+    okHttpVersion = "3.12.13"
     picassoVersion = "2.5.2"
-    torrentstreamVersion = "733ef8c83d3f11b168fe5a0ce244a7d0b18b0877"
-    daggerVersion = "2.7"
-    javaxAnnotationVersion = "1.2"
+    torrentstreamVersion = "3.0.0"
+    daggerVersion = "2.51.1"
+    javaxAnnotationVersion = "1.3.2"
 }
 
 allprojects {
     repositories {
-        jcenter()
+        google()
         mavenCentral()
-        maven { url 'https://maven.fabric.io/public' }
-        maven { url 'http://guardian.github.com/maven/repo-releases' }
         maven { url 'https://jitpack.io' }
     }
 
@@ -47,26 +38,16 @@ allprojects {
             //global android setting
             project.android {
                 packagingOptions {
-                    exclude 'META-INF/beans.xml'
-                    exclude 'META-INF/DEPENDENCIES'
-                    exclude 'META-INF/LICENSE'
-                    exclude 'META-INF/NOTICE'
-                    exclude 'META-INF/LICENSE.txt'
-                    exclude 'META-INF/NOTICE.txt'
-                    exclude 'META-INF/DEPENDENCIES.txt'
+                    resources {
+                        excludes += ['META-INF/beans.xml', 'META-INF/DEPENDENCIES', 'META-INF/LICENSE',
+                                     'META-INF/NOTICE', 'META-INF/LICENSE.txt', 'META-INF/NOTICE.txt',
+                                     'META-INF/DEPENDENCIES.txt']
+                    }
                 }
 
                 applicationVariants.all { variant ->
                     //rename output files
                     renameOutputFiles(project, variant)
-                }
-
-                adbOptions {
-                    timeOutInMs 10 * 60 * 1000  // 10 minutes
-                }
-
-                dexOptions {
-                    javaMaxHeapSize "512M"
                 }
             }
         }
@@ -75,10 +56,10 @@ allprojects {
 
 def renameOutputFiles(Project project, variant) {
     variant.outputs.each { output ->
-        def abi = output.getFilter(com.android.build.OutputFile.ABI);
+        def abi = output.getFilter(com.android.build.OutputFile.ABI)
         output.versionCodeOverride = project.ext.versionCodes.get(abi, 0) * 10000000 + output.versionCode
 
-        def outputFileName = output.outputFile.name
+        def outputFileName = output.outputFileName
 
         // Customise APK filenames
         if (outputFileName.contains("debug")) {
@@ -87,7 +68,6 @@ def renameOutputFiles(Project project, variant) {
             outputFileName = outputFileName.replace(".apk", "-" + variant.versionName + ".apk")
         }
 
-        // normal APK (already aligned)
-        output.outputFile = new File(output.outputFile.parent, outputFileName)
+        output.outputFileName = outputFileName
     }
 }

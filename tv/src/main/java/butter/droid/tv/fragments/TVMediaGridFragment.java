@@ -20,16 +20,16 @@ package butter.droid.tv.fragments;
 import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
-import android.support.v17.leanback.app.VerticalGridFragment;
-import android.support.v17.leanback.widget.ArrayObjectAdapter;
-import android.support.v17.leanback.widget.ImageCardView;
-import android.support.v17.leanback.widget.OnItemViewClickedListener;
-import android.support.v17.leanback.widget.OnItemViewSelectedListener;
-import android.support.v17.leanback.widget.Presenter;
-import android.support.v17.leanback.widget.Row;
-import android.support.v17.leanback.widget.RowPresenter;
-import android.support.v17.leanback.widget.VerticalGridPresenter;
-import android.support.v4.app.ActivityOptionsCompat;
+import androidx.leanback.app.VerticalGridFragment;
+import androidx.leanback.widget.ArrayObjectAdapter;
+import androidx.leanback.widget.ImageCardView;
+import androidx.leanback.widget.OnItemViewClickedListener;
+import androidx.leanback.widget.OnItemViewSelectedListener;
+import androidx.leanback.widget.Presenter;
+import androidx.leanback.widget.Row;
+import androidx.leanback.widget.RowPresenter;
+import androidx.leanback.widget.VerticalGridPresenter;
+import androidx.core.app.ActivityOptionsCompat;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -49,7 +49,6 @@ import butter.droid.tv.TVButterApplication;
 import butter.droid.tv.activities.TVMediaDetailActivity;
 import butter.droid.tv.presenters.MediaCardPresenter;
 import butter.droid.tv.utils.BackgroundUpdater;
-import hugo.weaving.DebugLog;
 import timber.log.Timber;
 
 
@@ -126,7 +125,6 @@ public class TVMediaGridFragment extends VerticalGridFragment implements OnItemV
     private void loadItems() {
 
         providerManager.getCurrentMediaProvider().getList(null, getFilters(), new MediaProvider.Callback() {
-            @DebugLog
             @Override
             public void onSuccess(MediaProvider.Filters filters, ArrayList<Media> items) {
                 mCurrentPage = filters.getPage();
@@ -144,7 +142,6 @@ public class TVMediaGridFragment extends VerticalGridFragment implements OnItemV
                 });
             }
 
-            @DebugLog
             @Override
             public void onFailure(Exception e) {
                 e.printStackTrace();

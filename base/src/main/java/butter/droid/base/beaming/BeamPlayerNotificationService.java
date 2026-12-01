@@ -9,7 +9,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.os.IBinder;
-import android.support.v7.app.NotificationCompat;
+import androidx.core.app.NotificationCompat;
+import butter.droid.base.utils.NotificationChannels;
 
 import com.connectsdk.device.ConnectableDevice;
 import com.connectsdk.service.capability.MediaControl;
@@ -110,7 +111,7 @@ public class BeamPlayerNotificationService extends Service {
     private NotificationCompat.Action generateAction( int icon, String title, String intentAction ) {
         Intent intent = new Intent( getApplicationContext(), BeamPlayerNotificationService.class );
         intent.setAction(intentAction);
-        PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(), 1, intent, 0);
+        PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(), 1, intent, PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Action.Builder( icon, title, pendingIntent ).build();
     }
 
@@ -118,12 +119,12 @@ public class BeamPlayerNotificationService extends Service {
         if(mManager.getStreamInfo() == null)
             return;
 
-        NotificationCompat.MediaStyle style = new NotificationCompat.MediaStyle();
+        androidx.media.app.NotificationCompat.MediaStyle style = new androidx.media.app.NotificationCompat.MediaStyle();
 
         Intent intent = new Intent(this, BeamPlayerNotificationService.class);
         intent.setAction( ACTION_STOP );
-        PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(), 1, intent, 0);
-        NotificationCompat.Builder builder = (NotificationCompat.Builder) new NotificationCompat.Builder(this)
+        PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(), 1, intent, PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder builder = (NotificationCompat.Builder) new NotificationCompat.Builder(this, NotificationChannels.PLAYBACK)
                 .setSmallIcon(R.drawable.ic_notif_logo)
                 .setContentTitle(mManager.getStreamInfo().getTitle() == null ? "Video" : mManager.getStreamInfo().getTitle())
                 .setContentText(getResources().getString(R.string.app_name))

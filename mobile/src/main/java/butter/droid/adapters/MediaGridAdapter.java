@@ -25,9 +25,9 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Shader;
-import android.support.annotation.Px;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.RecyclerView;
+import androidx.annotation.Px;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,7 +45,6 @@ import butter.droid.base.utils.LocaleUtils;
 import butter.droid.base.utils.PixelUtils;
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import hugo.weaving.DebugLog;
 
 
 public class MediaGridAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -140,7 +139,6 @@ public class MediaGridAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         mItemClickListener = listener;
     }
 
-    @DebugLog
     public void removeLoading() {
         if (getItemCount() <= 0) return;
         OverviewItem item = mItems.get(getItemCount() - 1);
@@ -150,7 +148,6 @@ public class MediaGridAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         }
     }
 
-    @DebugLog
     public void addLoading() {
         OverviewItem item = null;
         if (getItemCount() != 0) {
@@ -163,12 +160,10 @@ public class MediaGridAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         }
     }
 
-    @DebugLog
     public boolean isLoading() {
         return getItemCount() > 0 && getItemViewType(getItemCount() - 1) == LOADING;
     }
 
-    @DebugLog
     public void setItems(ArrayList<Media> items) {
         // Clear items
         mItems.clear();

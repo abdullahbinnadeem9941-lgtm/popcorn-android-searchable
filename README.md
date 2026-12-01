@@ -116,3 +116,15 @@ Note: some dependencies are external libraries, which might be covered by a diff
 If you want to contact us: [hello@popcorntime.io](mailto:hello@popcorntime.sh)
 
 Copyright (c) 2014 Popcorn Time Foundation - Released under the [GPL V3 license](https://github.com/popcorn-official/popcorn-android/blob/development/LICENSE.md).
+
+## Building the Android TV app (modernised toolchain)
+
+Requirements: JDK 17+, Android SDK with platform 35 (`ANDROID_HOME` or `local.properties`).
+
+```
+./gradlew :tv:assembleDebug
+```
+
+Gradle 8.9, AGP 8.7.3, AndroidX, compileSdk/targetSdk 35, minSdk 21. ABI splits are kept, so
+per-ABI APKs are written to `tv/build/outputs/apk/debug/`. A prebuilt armeabi-v7a debug APK is
+committed at `dist/butter-tv-debug.apk`. The `:mobile` module is not part of the modernised build yet.

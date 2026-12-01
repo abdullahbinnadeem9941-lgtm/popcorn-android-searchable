@@ -21,13 +21,13 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
-import android.support.annotation.Nullable;
-import android.support.design.widget.Snackbar;
-import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.graphics.Palette;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.RecyclerView;
+import androidx.annotation.Nullable;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.fragment.app.Fragment;
+import androidx.core.content.ContextCompat;
+import androidx.palette.graphics.Palette;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -56,7 +56,6 @@ import butter.droid.base.utils.ThreadUtils;
 import butter.droid.fragments.dialog.LoadingDetailDialogFragment;
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import hugo.weaving.DebugLog;
 import okhttp3.OkHttpClient;
 
 /**
@@ -109,7 +108,6 @@ public class MediaListFragment extends Fragment implements LoadingDetailDialogFr
     private MediaProvider.Filters mFilters = new MediaProvider.Filters();
     private MediaProvider.Callback mCallback = new MediaProvider.Callback() {
         @Override
-        @DebugLog
         public void onSuccess(MediaProvider.Filters filters, final ArrayList<Media> items) {
             items.removeAll(mItems);
             mEndOfListReached = items.size() == 0;
@@ -130,7 +128,6 @@ public class MediaListFragment extends Fragment implements LoadingDetailDialogFr
         }
 
         @Override
-        @DebugLog
         public void onFailure(Exception e) {
             if (!isDetached() || !e.getMessage().equals("Canceled")) {
                 e.printStackTrace();
@@ -298,7 +295,6 @@ public class MediaListFragment extends Fragment implements LoadingDetailDialogFr
         mProgressTextView.setText(mLoadingMessage);
     }
 
-    @DebugLog
     private void setState(State state) {
         if (mState != state) {
             mState = state;

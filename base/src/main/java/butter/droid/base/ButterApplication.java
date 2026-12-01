@@ -24,11 +24,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
-import android.support.multidex.MultiDex;
-import android.support.v4.app.NotificationCompat;
+import androidx.multidex.MultiDex;
+import androidx.core.app.NotificationCompat;
 
 import com.sjl.foreground.Foreground;
-import com.squareup.leakcanary.LeakCanary;
 import com.squareup.picasso.Picasso;
 
 import java.io.File;
@@ -44,6 +43,7 @@ import butter.droid.base.utils.LocaleUtils;
 import butter.droid.base.utils.PrefUtils;
 import butter.droid.base.utils.StorageUtils;
 import butter.droid.base.utils.VersionUtils;
+import butter.droid.base.utils.NotificationChannels;
 import timber.log.Timber;
 
 public class ButterApplication extends Application implements ButterUpdateManager.Listener {
@@ -96,10 +96,7 @@ public class ButterApplication extends Application implements ButterUpdateManage
 
         sDefSystemLanguage = LocaleUtils.getCurrentAsString();
 
-        if (LeakCanary.isInAnalyzerProcess(this)) {
-            return;
-        }
-        LeakCanary.install(this);
+        NotificationChannels.create(this);
         Foreground.init(this);
 
         //initialise logging
@@ -137,7 +134,7 @@ public class ButterApplication extends Application implements ButterUpdateManage
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
         if (updateFile.length() > 0) {
-            NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this)
+            NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NotificationChannels.DEFAULT)
                     .setSmallIcon(R.drawable.ic_notif_logo)
                     .setContentTitle(getString(R.string.update_available))
                     .setContentText(getString(R.string.press_install))
@@ -147,7 +144,7 @@ public class ButterApplication extends Application implements ButterUpdateManage
             Intent notificationIntent = new Intent(Intent.ACTION_VIEW);
             notificationIntent.setDataAndType(Uri.parse("file://" + updateFile), ButterUpdateManager.ANDROID_PACKAGE);
 
-            notificationBuilder.setContentIntent(PendingIntent.getActivity(this, 0, notificationIntent, 0));
+            notificationBuilder.setContentIntent(PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE));
 
             nm.notify(ButterUpdateManager.NOTIFICATION_ID, notificationBuilder.build());
         }

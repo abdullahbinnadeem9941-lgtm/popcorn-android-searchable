@@ -1,1 +1,2 @@
-include ':mobile', ':vlc', ':base', ':connectsdk', ':tv'
+// :mobile is not part of the modernised build yet (it depends on several jcenter-only libraries).
+include ':vlc', ':base', ':connectsdk', ':tv'

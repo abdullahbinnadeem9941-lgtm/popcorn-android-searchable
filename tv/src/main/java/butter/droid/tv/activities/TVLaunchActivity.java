@@ -22,10 +22,11 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
+import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
@@ -46,12 +47,36 @@ public class TVLaunchActivity extends Activity {
 		Intent recommendationIntent = new Intent(this, RecommendationService.class);
 		startService(recommendationIntent);
 
-		if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-			ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.WRITE_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+		String[] missing = getMissingPermissions();
+		if (missing.length > 0) {
+			ActivityCompat.requestPermissions(this, missing, PERMISSIONS_REQUEST);
 			return;
 		}
 
 		proceedCreate();
+	}
+
+	/**
+	 * RECORD_AUDIO is used for voice search. Shared external storage is only requested where it still exists
+	 * as a runtime permission (Android 9 and lower); newer versions use app-specific storage, which needs none.
+	 * Notifications need a runtime permission on Android 13+.
+	 */
+	private String[] getMissingPermissions() {
+		java.util.List<String> wanted = new java.util.ArrayList<>();
+		wanted.add(Manifest.permission.RECORD_AUDIO);
+		if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+			wanted.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+		}
+		if (Build.VERSION.SDK_INT >= 33) {
+			wanted.add("android.permission.POST_NOTIFICATIONS");
+		}
+		java.util.List<String> missing = new java.util.ArrayList<>();
+		for (String permission : wanted) {
+			if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
+				missing.add(permission);
+			}
+		}
+		return missing.toArray(new String[0]);
 	}
 
 	private void proceedCreate() {
@@ -82,11 +107,9 @@ public class TVLaunchActivity extends Activity {
 	public void onRequestPermissionsResult(int requestCode, @NonNull String permissions[], @NonNull int[] grantResults) {
 		switch (requestCode) {
 			case PERMISSIONS_REQUEST: {
-				if (grantResults.length == 2 && grantResults[0] == PackageManager.PERMISSION_GRANTED && grantResults[1] == PackageManager.PERMISSION_GRANTED) {
-					proceedCreate();
-				} else {
-					finish();
-				}
+				// None of these permissions is required to browse and stream; carry on even if some were denied
+				// (on Android 11+ the storage/notification prompts can be auto-denied by the system).
+				proceedCreate();
 			}
 		}
 	}

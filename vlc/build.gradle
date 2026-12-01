@@ -1,12 +1,17 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion rootProject.ext.compileSdk
-    buildToolsVersion rootProject.ext.buildToolsVersion
+    namespace 'org.videolan'
+    compileSdk rootProject.ext.compileSdk
 
     defaultConfig {
         minSdkVersion rootProject.ext.minSdk
         targetSdkVersion rootProject.ext.targetSdk
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     buildTypes {
@@ -16,11 +21,11 @@ android {
         }
     }
 
-    lintOptions {
+    lint {
         abortOnError false
     }
 }
 
 dependencies {
-    compile "com.android.support:appcompat-v7:${rootProject.ext.appCompatVersion}"
+    implementation 'androidx.appcompat:appcompat:1.6.1'
 }

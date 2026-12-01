@@ -47,7 +47,7 @@ public class BootReceiver extends BroadcastReceiver {
 
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         Intent recommendationIntent = new Intent(context, RecommendationService.class);
-        PendingIntent alarmIntent = PendingIntent.getService(context, 0, recommendationIntent, 0);
+        PendingIntent alarmIntent = PendingIntent.getService(context, 0, recommendationIntent, PendingIntent.FLAG_IMMUTABLE);
 
         alarmManager.setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP,
                 INITIAL_DELAY,

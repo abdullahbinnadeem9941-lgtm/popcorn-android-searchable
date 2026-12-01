@@ -19,8 +19,8 @@ package butter.droid.base.fragments;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.support.annotation.Nullable;
-import android.support.v4.app.Fragment;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 import com.github.se_bastiaan.torrentstream.StreamStatus;
 import com.github.se_bastiaan.torrentstream.Torrent;
@@ -46,7 +46,6 @@ import butter.droid.base.torrent.StreamInfo;
 import butter.droid.base.torrent.TorrentService;
 import butter.droid.base.utils.PrefUtils;
 import butter.droid.base.utils.ThreadUtils;
-import hugo.weaving.DebugLog;
 
 
 /**
@@ -168,12 +167,10 @@ public abstract class BaseStreamLoadingFragment extends Fragment
      */
     protected abstract void startPlayerActivity(String location, int resumePosition);
 
-    @DebugLog
     protected void setState(final State state) {
         setState(state, null);
     }
 
-    @DebugLog
     private void setState(final State state, final Object extra) {
         mState = state;
 
@@ -190,7 +187,6 @@ public abstract class BaseStreamLoadingFragment extends Fragment
      * <p/>
      * Will either start an external player, or the internal one
      */
-    @DebugLog
     private void startPlayer(String location) {
         if (mHasSubs && mSubsStatus == SubsStatus.DOWNLOADING) {
             ThreadUtils.runOnUiThread(new Runnable() {
@@ -254,7 +250,6 @@ public abstract class BaseStreamLoadingFragment extends Fragment
     /**
      * Stops the torrent service streaming
      */
-    @DebugLog
     public void cancelStream() {
         if (mService != null) {
             mService.stopStreaming();
@@ -262,13 +257,11 @@ public abstract class BaseStreamLoadingFragment extends Fragment
     }
 
     @Override
-    @DebugLog
     public void onStreamStarted(Torrent torrent) {
         setState(State.BUFFERING);
     }
 
     @Override
-    @DebugLog
     public void onStreamError(Torrent torrent, final Exception e) {
         if (e.getMessage().equals("Write error")) {
             setState(State.ERROR, getString(R.string.error_files));
@@ -285,7 +278,6 @@ public abstract class BaseStreamLoadingFragment extends Fragment
      * @param torrent The torrent file
      */
     @Override
-    @DebugLog
     public void onStreamReady(Torrent torrent) {
         mVideoLocation = torrent.getVideoFile().toString();
         startPlayer(mVideoLocation);
@@ -298,7 +290,6 @@ public abstract class BaseStreamLoadingFragment extends Fragment
      * @param status Stream status
      */
     @Override
-    @DebugLog
     public void onStreamProgress(Torrent torrent, StreamStatus status) {
         if (!mVideoLocation.isEmpty()) {
             startPlayer(mVideoLocation);
