@@ -37,6 +37,9 @@ import com.github.se_bastiaan.torrentstream.TorrentStream;
 import com.github.se_bastiaan.torrentstream.listeners.TorrentListener;
 import com.sjl.foreground.Foreground;
 
+import org.libtorrent4j.TorrentStatus;
+
+import java.io.File;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +72,9 @@ public class TorrentService extends Service implements TorrentListener {
     private PowerManager.WakeLock mWakeLock;
     private Class mCurrentActivityClass;
     private Timer mUpdateTimer;
+    private long mLastStorageCheck;
+
+    private static final long STORAGE_CHECK_INTERVAL_MS = 30 * 1000;
 
     public class ServiceBinder extends Binder {
         public TorrentService getService() {
@@ -78,8 +84,10 @@ public class TorrentService extends Service implements TorrentListener {
 
     private TorrentOptions getTorrentOptions() {
         return new TorrentOptions.Builder()
-                .saveLocation(PrefUtils.get(this, Prefs.STORAGE_LOCATION, ButterApplication.getStreamDir()))
-                .removeFilesAfterStop(true)
+                .saveLocation(ButterApplication.getStreamDir())
+                // Keep finished downloads when "Remove cache on player close" is off; StorageCap then
+                // removes the oldest ones once the configured storage limit is reached.
+                .removeFilesAfterStop(PrefUtils.get(this, Prefs.REMOVE_CACHE, true))
                 .maxConnections(PrefUtils.get(this, Prefs.LIBTORRENT_CONNECTION_LIMIT, 200))
                 .maxDownloadSpeed(PrefUtils.get(this, Prefs.LIBTORRENT_DOWNLOAD_LIMIT, 0))
                 .maxUploadSpeed(PrefUtils.get(this, Prefs.LIBTORRENT_UPLOAD_LIMIT, 0))
@@ -325,6 +333,7 @@ public class TorrentService extends Service implements TorrentListener {
     @Override
     public void onStreamPrepared(Torrent torrent) {
         mCurrentTorrent = torrent;
+        enforceStorageLimit(torrent);
 
         for(TorrentListener listener : mListener) {
             listener.onStreamPrepared(torrent);
@@ -357,6 +366,12 @@ public class TorrentService extends Service implements TorrentListener {
 
     @Override
     public void onStreamProgress(Torrent torrent, StreamStatus streamStatus) {
+        long now = System.currentTimeMillis();
+        if (now - mLastStorageCheck > STORAGE_CHECK_INTERVAL_MS) {
+            mLastStorageCheck = now;
+            enforceStorageLimit(torrent);
+        }
+
         for(TorrentListener listener : mListener) {
             if (null != listener) {
                 listener.onStreamProgress(torrent, streamStatus);
@@ -375,6 +390,25 @@ public class TorrentService extends Service implements TorrentListener {
                 listener.onStreamStopped();
             }
         }
+    }
+
+    /**
+     * Frees room for the active torrent by deleting the oldest other downloads once the storage limit
+     * from the settings (or the device's free space) would be exceeded.
+     */
+    private void enforceStorageLimit(Torrent torrent) {
+        File keep = null;
+        long stillNeeded = 0;
+        try {
+            if (torrent != null) {
+                keep = torrent.getSaveLocation();
+                TorrentStatus status = torrent.getTorrentHandle().status();
+                stillNeeded = status.totalWanted() - status.totalWantedDone();
+            }
+        } catch (RuntimeException e) {
+            Timber.w(e, "Could not read torrent status");
+        }
+        StorageCap.enforceAsync(this, new File(ButterApplication.getStreamDir()), keep, stillNeeded);
     }
 
     private class UpdateTask extends TimerTask {

@@ -84,6 +84,8 @@
     <string name="storage_choose">Choose location</string>
     <string name="not_writable">Location not writable</string>
     <string name="remove_cache">Remove cache on player close</string>
+    <string name="storage_limit">Download storage limit</string>
+    <string name="storage_limit_summary">%1$s – oldest downloads are removed when full</string>
     <string name="hw_acceleration">Hardware acceleration</string>
     <string name="hw_automatic">Automatic</string>
     <string name="hw_full">Full</string>

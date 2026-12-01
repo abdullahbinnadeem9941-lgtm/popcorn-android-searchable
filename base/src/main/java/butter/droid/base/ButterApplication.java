@@ -43,6 +43,7 @@ import butter.droid.base.utils.LocaleUtils;
 import butter.droid.base.utils.PrefUtils;
 import butter.droid.base.utils.StorageUtils;
 import butter.droid.base.utils.VersionUtils;
+import butter.droid.base.torrent.StorageCap;
 import butter.droid.base.utils.NotificationChannels;
 import timber.log.Timber;
 
@@ -121,6 +122,8 @@ public class ButterApplication extends Application implements ButterUpdateManage
             if(!statusFile.delete()){
                 Timber.w("Could not delete file: " + statusFile.getAbsolutePath());
             }
+            // Downloads are kept between sessions; trim them to the configured storage limit.
+            StorageCap.enforceAsync(this, directory, null, 0);
         }
 
         Timber.d("StorageLocations: " + StorageUtils.getAllStorageLocations());

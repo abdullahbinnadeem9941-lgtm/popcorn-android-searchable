@@ -24,6 +24,7 @@ import butter.droid.base.compat.SupportedArchitectures;
 import butter.droid.base.fragments.dialog.ChangeLogDialogFragment;
 import butter.droid.base.manager.provider.ProviderManager;
 import butter.droid.base.manager.updater.ButterUpdateManager;
+import butter.droid.base.torrent.StorageCap;
 import butter.droid.base.utils.LocaleUtils;
 import butter.droid.base.utils.PrefUtils;
 import butter.droid.base.utils.StorageUtils;
@@ -499,6 +500,43 @@ public interface PreferencesHandler {
                         @Override
                         public String get(PrefItem item) {
                             return item.getValue().toString();
+                        }
+                    })
+                    .build());
+
+            prefItems.add(PrefItem.newBuilder(context)
+                    .setIconResource(R.drawable.ic_prefs_storage_location)
+                    .setTitleResource(R.string.storage_limit)
+                    .setPreferenceKey(Prefs.STORAGE_LIMIT)
+                    .hasNext(true)
+                    .setDefaultValue(StorageCap.DEFAULT_LIMIT_MB)
+                    .setOnClickListener(new PrefItem.OnClickListener() {
+                        @Override
+                        public void onClick(final PrefItem item) {
+                            final int[] options = StorageCap.LIMIT_OPTIONS_MB;
+                            String[] labels = new String[options.length];
+                            int current = 0;
+                            for (int i = 0; i < options.length; i++) {
+                                String label = StorageCap.formatLimit(options[i]);
+                                labels[i] = label == null ? context.getString(R.string.unlimited) : label;
+                                if (options[i] == (Integer) item.getValue()) {
+                                    current = i;
+                                }
+                            }
+                            handler.openListSelection(item.getTitle(), labels, SelectionMode.SIMPLE_CHOICE, current, 0, 0, new OnSelectionListener() {
+                                @Override
+                                public void onSelection(int position, Object value) {
+                                    item.saveValue(options[position]);
+                                }
+                            });
+                        }
+                    })
+                    .setSubtitleGenerator(new PrefItem.SubtitleGenerator() {
+                        @Override
+                        public String get(PrefItem item) {
+                            String label = StorageCap.formatLimit((Integer) item.getValue());
+                            return context.getString(R.string.storage_limit_summary,
+                                    label == null ? context.getString(R.string.unlimited) : label);
                         }
                     })
                     .build());

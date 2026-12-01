@@ -102,6 +102,10 @@ public class FileUtils {
                 }
             }
         }
+        // Previously only walked the tree without deleting anything.
+        if (file.exists() && !file.delete()) {
+            Timber.w("Could not delete " + file.getAbsolutePath());
+        }
     }
 
     /**
