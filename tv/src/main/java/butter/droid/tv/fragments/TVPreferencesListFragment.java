@@ -70,6 +70,8 @@ public class TVPreferencesListFragment extends GuidedStepFragment {
                 actions.add(
                     new GuidedAction.Builder()
                             .id(i)
+                            // A radio set, so leanback draws (and reports) the tick from this action's own state.
+                            .checkSetId(GuidedAction.DEFAULT_CHECK_SET_ID)
                             .checked(i == current)
                             .title(item)
                             .build()

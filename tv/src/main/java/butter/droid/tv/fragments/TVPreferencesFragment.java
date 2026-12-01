@@ -98,7 +98,13 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
     public void onGuidedActionClicked(GuidedAction action) {
         super.onGuidedActionClicked(action);
         int currentPos = getSelectedActionPosition();
-        mPrefs.get(currentPos).onClick();
+        PrefItem item = mPrefs.get(currentPos);
+        item.onClick();
+        if (!item.hasNext()) {
+            // Toggles and other in-place actions: show the new value right away. Items with a next step
+            // are refreshed when their selection step reports back.
+            updateAction(currentPos);
+        }
         setSelectedActionPosition(currentPos);
     }
 
@@ -113,7 +119,8 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
         if (!item.isTitle()) {
             builder.description(item.getSubtitle());
             if(item.getDefaultValue() instanceof Boolean) {
-                builder.checked((Boolean) item.getValue());
+                builder.checkSetId(GuidedAction.CHECKBOX_CHECK_SET_ID)
+                        .checked((Boolean) item.getValue());
             }
         }
 
@@ -192,7 +199,11 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
         // Update the action in place; if this fragment's view is gone (a selection step is on top), it is
         // rebuilt from the same actions when the step is popped, so the new summary shows up then.
         GuidedAction action = mActions.get(position);
-        action.setDescription(mPrefs.get(position).getSubtitle());
+        PrefItem item = mPrefs.get(position);
+        action.setDescription(item.getSubtitle());
+        if (item.getDefaultValue() instanceof Boolean) {
+            action.setChecked((Boolean) item.getValue());
+        }
         if (getView() != null) {
             notifyActionChanged(position);
         }
