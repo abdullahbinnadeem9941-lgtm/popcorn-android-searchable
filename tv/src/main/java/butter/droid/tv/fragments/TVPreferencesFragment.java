@@ -123,6 +123,9 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
     @Override
     public void openListSelection(String title, String[] items, SelectionMode mode, Object currentValue, final int lowLimit, int highLimit, final OnSelectionListener onClickListener) {
         TVPreferencesListFragment fragment;
+        // Capture the row now: once the selection step is added this fragment's view (and its action grid)
+        // is torn down, so getSelectedActionPosition() would throw from inside the listeners below.
+        final int prefPosition = getSelectedActionPosition();
 
         switch (mode) {
             case SIMPLE_CHOICE:
@@ -131,7 +134,7 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
                     @Override
                     public void onSelect(int position) {
                         onClickListener.onSelection(position, null);
-                        updateAction(getSelectedActionPosition());
+                        updateAction(prefPosition);
                     }
                 });
                 GuidedStepFragment.add(getFragmentManager(), fragment);
@@ -146,7 +149,7 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
                     @Override
                     public void onSelect(int position) {
                         onClickListener.onSelection(0, position + lowLimit);
-                        updateAction(getSelectedActionPosition());
+                        updateAction(prefPosition);
                     }
                 });
                 GuidedStepFragment.add(getFragmentManager(), fragment);
@@ -160,7 +163,7 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
                     @Override
                     public void onSelect(int position) {
                         onClickListener.onSelection(position, colorCodes[position]);
-                        updateAction(getSelectedActionPosition());
+                        updateAction(prefPosition);
                     }
                 });
                 GuidedStepFragment.add(getFragmentManager(), fragment);
@@ -183,10 +186,15 @@ public class TVPreferencesFragment extends GuidedStepFragment implements Prefere
     }
 
     private void updateAction(int position) {
+        if (position < 0 || position >= mActions.size()) {
+            return;
+        }
+        // Update the action in place; if this fragment's view is gone (a selection step is on top), it is
+        // rebuilt from the same actions when the step is popped, so the new summary shows up then.
         GuidedAction action = mActions.get(position);
-        action.setLabel2(mPrefs.get(position).getSubtitle());
-        mActions.set(position, action);
-
-        super.onCreateActions(mActions, null);
+        action.setDescription(mPrefs.get(position).getSubtitle());
+        if (getView() != null) {
+            notifyActionChanged(position);
+        }
     }
 }
